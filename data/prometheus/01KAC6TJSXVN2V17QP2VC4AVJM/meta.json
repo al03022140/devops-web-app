@@ -1,0 +1,18 @@
+{
+	"ulid": "01KAC6TJSXVN2V17QP2VC4AVJM",
+	"minTime": 1763483089084,
+	"maxTime": 1763488800000,
+	"stats": {
+		"numSamples": 221554,
+		"numFloatSamples": 221554,
+		"numSeries": 2578,
+		"numChunks": 2583
+	},
+	"compaction": {
+		"level": 1,
+		"sources": [
+			"01KAC6TJSXVN2V17QP2VC4AVJM"
+		]
+	},
+	"version": 1
+}

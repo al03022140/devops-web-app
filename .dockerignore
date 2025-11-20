@@ -1,0 +1,16 @@
+node_modules
+npm-debug.log
+Dockerfile
+Dockerfile.*
+docker-compose*.yml
+.env*
+.git
+.gitignore
+data/
+charts/
+terraform/
+monitoring/
+docs/
+images/
+README.md
+DEPLOYMENT.md

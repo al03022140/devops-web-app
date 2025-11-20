@@ -1,0 +1,18 @@
+{
+	"ulid": "01KA00KA9C96TMAFX43FY19BHW",
+	"minTime": 1763073896145,
+	"maxTime": 1763078400000,
+	"stats": {
+		"numSamples": 676889,
+		"numFloatSamples": 676889,
+		"numSeries": 6326,
+		"numChunks": 7078
+	},
+	"compaction": {
+		"level": 1,
+		"sources": [
+			"01KA00KA9C96TMAFX43FY19BHW"
+		]
+	},
+	"version": 1
+}

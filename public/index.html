@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DevOps - Login</title>
+    <style>
+      :root { color-scheme: light dark; --bg: #4a4a4a; --surface: #b8b8b8; --text: #ffffff; --muted: #d3d3d3; --primary: #000000; --border: #d3d3d3; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #4a4a4a; --surface: #b8b8b8; --text: #ffffff; --muted: #d3d3d3; --primary: #000000; --border: #d3d3d3; } }
+      body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif; margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); }
+      .container { max-width: 980px; margin: 0 auto; padding: 32px 20px; }
+      .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+      .brand { display: inline-flex; align-items: center; gap: 12px; font-weight: 800; font-size: 20px; }
+      .brand-dot { width: 12px; height: 12px; border-radius: 999px; background: #ffffff; }
+      .card { border: 1px solid var(--border); background: var(--surface); border-radius: 16px; padding: 24px; box-shadow: 0 8px 24px rgba(0,0,0,.35); color: #000000; }
+      .grid { display: grid; grid-template-columns: minmax(0, 560px); gap: 20px; justify-content: center; }
+      .label { font-weight: 600; margin-bottom: 8px; }
+      .row { display: flex; gap: 12px; align-items: flex-start; }
+      .form-field { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; }
+      .form-field input { width: 100%; box-sizing: border-box; }
+      @media (max-width: 640px) { .row { flex-direction: column; } }
+      input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: #d3d3d3; color: #000000; }
+      input:focus { outline: 2px solid rgba(0,0,0,.4); border-color: var(--primary); }
+      button { cursor: pointer; border: none; padding: 10px 14px; border-radius: 10px; background: var(--primary); color: #ffffff; font-weight: 600; transition: background .15s ease, transform .05s ease; }
+      button:hover { background: #111111; }
+      button:active { transform: translateY(1px); }
+      button:disabled { opacity: .65; cursor: not-allowed; }
+      .button-secondary { background: #4b5563; color: #fff; }
+      .button-secondary:hover { background: #374151; }
+      .muted { color: var(--muted); }
+      .badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 600; }
+      .badge.neutral { background: #d3d3d3; color: #000000; }
+      .badge.success { background: #dcfce7; color: #166534; }
+      .badge.error { background: #fee2e2; color: #991b1b; }
+      .badge.info { background: #dbeafe; color: #1e40af; }
+      pre { background: #f3f4f6; padding: 12px; border-radius: 10px; border: 1px solid var(--border); overflow: auto; }
+      .notification { position: fixed; top: 20px; right: 20px; max-width: 400px; padding: 16px; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,.2); z-index: 1000; animation: slideIn 0.3s ease; font-weight: 600; }
+      .notification.success { background: #10b981; color: white; }
+      .notification.error { background: #ef4444; color: white; }
+      .notification.info { background: #3b82f6; color: white; }
+      @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+      .hint { font-size: 12px; color: #6b7280; margin-top: 16px; padding: 12px; background: #f9fafb; border-radius: 8px; border-left: 3px solid #3b82f6; }
+    </style>
+  </head>
+  <body>
+    <div id="notification-container"></div>
+    <div class="container">
+      <div class="header">
+        <div class="brand"><span class="brand-dot"></span> DevOps - Gestión de Avisos</div>
+        <span id="auth-badge" class="badge neutral">Sin sesión</span>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h2 style="margin-top: 0;">Inicio de Sesión</h2>
+          
+          <form id="login-form">
+            <div class="row" style="align-items: stretch">
+              <div class="form-field">
+                <div class="label">Email</div>
+                <input id="email" name="email" type="email" placeholder="admin@example.com" required autofocus />
+              </div>
+              <div class="form-field">
+                <div class="label">Contraseña</div>
+                <input id="password" name="password" type="password" placeholder="Admin1234!" required />
+              </div>
+            </div>
+            <div class="row" style="margin-top: 16px">
+              <button id="login-btn" type="submit">Iniciar sesión</button>
+              <button id="logout-btn" type="button" class="button-secondary" style="display: none;">Cerrar sesión</button>
+              <span id="status" class="badge neutral" style="display: none;" aria-live="polite"></span>
+            </div>
+          </form>
+
+          <div class="hint">
+            <strong>Credenciales por defecto:</strong><br>
+            Email: <code>admin@example.com</code><br>
+            Contraseña: <code>Admin1234!</code>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+    <script>
+      const statusEl = document.getElementById('status');
+      const loginForm = document.getElementById('login-form');
+      const logoutBtn = document.getElementById('logout-btn');
+      const loginBtn = document.getElementById('login-btn');
+      const authBadge = document.getElementById('auth-badge');
+      const emailInput = document.getElementById('email');
+      const passwordInput = document.getElementById('password');
+      const ROLE_PATHS = {
+        administrador: '/dashboard/admin',
+        editor: '/dashboard/editor',
+        visualizador: '/dashboard/visualizador'
+      };
+
+      function getToken() { return localStorage.getItem('token') || ''; }
+      
+      function setToken(t, role) { 
+        localStorage.setItem('token', t); 
+        if (role) {
+          localStorage.setItem('userRole', role);
+        }
+        updateAuthBadge(); 
+      }
+      
+      function clearToken() { 
+        localStorage.removeItem('token'); 
+        localStorage.removeItem('userRole');
+        updateAuthBadge(); 
+      }
+
+      function redirectToRoleDashboard(role) {
+        const normalized = (role || localStorage.getItem('userRole') || 'visualizador').toLowerCase();
+        const target = ROLE_PATHS[normalized] || ROLE_PATHS.visualizador;
+        window.location.href = target;
+      }
+      
+      function updateAuthBadge() {
+        const t = getToken();
+  authBadge.className = 'badge ' + (t ? 'success' : 'neutral');
+  authBadge.textContent = t ? 'Sesión activa' : 'Sin sesión';
+        
+        if (t) {
+          logoutBtn.style.display = 'inline-block';
+        } else {
+          logoutBtn.style.display = 'none';
+        }
+      }
+      
+      function showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.textContent = message;
+        document.body.appendChild(notification);
+        setTimeout(() => notification.remove(), 4000);
+      }
+      
+      function setLoading(v) { 
+        loginBtn.disabled = v;
+        emailInput.disabled = v;
+        passwordInput.disabled = v;
+  loginBtn.textContent = v ? 'Autenticando...' : 'Iniciar sesión';
+        
+        if (v) {
+          statusEl.style.display = 'inline-flex';
+          statusEl.className = 'badge info';
+          statusEl.textContent = 'Verificando credenciales...';
+        }
+      }
+
+      // Verificar si ya hay sesión activa
+      async function checkExistingSession() {
+        const token = getToken();
+        if (token) {
+          try {
+            const r = await fetch('/api/auth/validate', {
+              headers: { Authorization: 'Bearer ' + token }
+            });
+            if (r.ok) {
+              const data = await r.json();
+              const role = data?.user?.rol;
+              setToken(token, role);
+              showNotification('Ya tienes una sesión activa. Redirigiendo...', 'info');
+              setTimeout(() => redirectToRoleDashboard(role), 1200);
+              return true;
+            } else {
+              clearToken();
+            }
+          } catch (e) {
+            clearToken();
+          }
+        }
+        return false;
+      }
+
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setLoading(true);
+        
+        const email = emailInput.value.trim();
+        const password = passwordInput.value.trim();
+        
+        if (!email || !password) {
+          showNotification('Completa todos los campos', 'error');
+          setLoading(false);
+          statusEl.style.display = 'none';
+          return;
+        }
+        
+        try {
+          const r = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+          });
+          
+          const data = await r.json();
+          
+          if (!r.ok) {
+            throw new Error(data?.error || 'Error de autenticación');
+          }
+          
+          setToken(data.token, data.rol);
+          statusEl.className = 'badge success';
+          statusEl.textContent = 'Acceso concedido';
+          showNotification('Inicio de sesión exitoso. Bienvenido!', 'success');
+          
+          setTimeout(() => {
+            redirectToRoleDashboard(data.rol);
+          }, 800);
+          
+        } catch (err) {
+          statusEl.className = 'badge error';
+          statusEl.textContent = 'Credenciales inválidas';
+          statusEl.style.display = 'inline-flex';
+          showNotification('Error: ' + err.message, 'error');
+        } finally {
+          setTimeout(() => {
+            setLoading(false);
+            if (!getToken()) {
+              statusEl.style.display = 'none';
+            }
+          }, 2000);
+        }
+      });
+
+      logoutBtn.addEventListener('click', () => {
+  clearToken();
+  statusEl.className = 'badge neutral';
+  statusEl.textContent = 'Sesión cerrada';
+  statusEl.style.display = 'inline-flex';
+  showNotification('Sesión cerrada correctamente', 'info');
+        setTimeout(() => {
+          statusEl.style.display = 'none';
+        }, 3000);
+      });
+
+      // Inicialización
+      updateAuthBadge();
+      checkExistingSession();
+    </script>
+  </body>
+</html>

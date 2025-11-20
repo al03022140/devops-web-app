@@ -1,0 +1,115 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: devops-app-alerts
+    folder: DevOps App Alerts
+    interval: 1m
+    rules:
+      - uid: high-latency-p95
+        title: Alta latencia p95
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: Prometheus
+            model:
+              expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))
+              instant: false
+              interval: 15s
+          - refId: B
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: Prometheus
+            model:
+              expr: 1
+              instant: true
+              interval: 15s
+        noDataState: NoData
+        execErrState: Error
+        for: 2m
+        annotations: {}
+        labels:
+          severity: critical
+        isPaused: false
+        conditions:
+          - evaluator:
+              params:
+                - 1
+              type: gt
+            operator:
+              type: and
+            query:
+              params:
+                - A
+                - 5m
+                - now
+            reducer:
+              type: last
+            type: query
+      - uid: error-rate-5xx
+        title: Errores 5xx altos
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: Prometheus
+            model:
+              expr: sum(rate(http_requests_total{status_code=~"5.."}[5m]))
+              instant: false
+              interval: 15s
+        noDataState: NoData
+        execErrState: Error
+        for: 2m
+        labels:
+          severity: warning
+        conditions:
+          - evaluator:
+              params:
+                - 0.1
+              type: gt
+            operator:
+              type: and
+            query:
+              params:
+                - A
+                - 5m
+                - now
+            reducer:
+              type: last
+            type: query
+      - uid: app-down
+        title: Aplicación sin disponibilidad
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: Prometheus
+            model:
+              expr: sum(rate(http_requests_total{status_code="200"}[5m]))
+              instant: false
+              interval: 15s
+        for: 2m
+        labels:
+          severity: critical
+        conditions:
+          - evaluator:
+              params:
+                - 0.01
+              type: lt
+            operator:
+              type: and
+            query:
+              params:
+                - A
+                - 5m
+                - now
+            reducer:
+              type: last
+            type: query

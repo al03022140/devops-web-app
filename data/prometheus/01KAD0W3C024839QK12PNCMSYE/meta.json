@@ -1,0 +1,18 @@
+{
+	"ulid": "01KAD0W3C024839QK12PNCMSYE",
+	"minTime": 1763510400306,
+	"maxTime": 1763517600000,
+	"stats": {
+		"numSamples": 808736,
+		"numFloatSamples": 808736,
+		"numSeries": 3048,
+		"numChunks": 6870
+	},
+	"compaction": {
+		"level": 1,
+		"sources": [
+			"01KAD0W3C024839QK12PNCMSYE"
+		]
+	},
+	"version": 1
+}

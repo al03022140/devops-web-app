@@ -1,0 +1,11 @@
+groups:
+  - name: devops-app
+    rules:
+      - alert: DevOpsAppDown
+        expr: up{job="devops-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: DevOps app instance is unavailable.
+          description: Prometheus has not scraped metrics from devops-app in the last minute.

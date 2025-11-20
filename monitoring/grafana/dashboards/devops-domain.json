@@ -1,0 +1,65 @@
+{ 
+  "title": "DevOps App - Dominio",
+  "uid": "devops-app-domain",
+  "schemaVersion": 38,
+  "style": "light",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Avisos creados (5m)",
+      "id": 10,
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [ { "expr": "sum(rate(avisos_creados_total[5m]))", "refId": "A" } ],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "#2d2d2d" } } },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 }
+    },
+    {
+      "type": "stat",
+      "title": "Comentarios creados (5m)",
+      "id": 11,
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [ { "expr": "sum(rate(comentarios_creados_total[5m]))", "refId": "A" } ],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "#2d2d2d" } } },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 }
+    },
+    {
+      "type": "stat",
+      "title": "Conexiones WebSocket activas",
+      "id": 12,
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [ { "expr": "sum(websocket_conexiones)", "refId": "A" } ],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "#2d2d2d" } } },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 }
+    },
+    {
+      "type": "timeseries",
+      "title": "Avisos creados por rol",
+      "id": 13,
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [ { "expr": "sum by (rol) (rate(avisos_creados_total[5m]))", "refId": "A" } ],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "#4d4d4d" } } },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 }
+    },
+    {
+      "type": "timeseries",
+      "title": "Errores 5xx por ruta",
+      "id": 14,
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [ { "expr": "sum by (route) (rate(http_requests_total{status_code=~\"5..\"}[5m]))", "refId": "A" } ],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "#4d4d4d" } } },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 }
+    },
+    {
+      "type": "timeseries",
+      "title": "Latencia p95",
+      "id": 15,
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [ { "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))", "refId": "A" } ],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "#4d4d4d" } } },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 }
+    }
+  ],
+  "time": { "from": "now-1h", "to": "now" },
+  "tags": ["devops-app", "domain"],
+  "refresh": "30s"
+}
